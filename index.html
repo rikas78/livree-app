@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Livree GT7 Studio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --amber:#EF9F27;
+  --amber-light:#FAC775;
+  --amber-dark:#854F0B;
+  --bg:#0f0f12;
+  --bg2:#18181f;
+  --bg3:#22222c;
+  --border:#2e2e3a;
+  --border2:#3e3e50;
+  --text:#e8e8f0;
+  --text2:#9898b0;
+  --text3:#5a5a70;
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+.container{max-width:720px;margin:0 auto;padding:1.5rem 1rem 4rem}
+
+.header{display:flex;align-items:center;gap:14px;margin-bottom:2rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+.logo{width:40px;height:40px;background:var(--amber);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:monospace;font-size:11px;font-weight:700;color:#1a0900;flex-shrink:0;letter-spacing:-0.5px}
+.header-title{font-size:18px;font-weight:600;color:var(--text);letter-spacing:-0.4px}
+.header-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.badge{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;background:#2a1f0a;color:var(--amber-light);border:1px solid #3d2d10;font-weight:500}
+
+.steps-bar{display:flex;gap:0;margin-bottom:1.75rem;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.step-tab{flex:1;padding:9px 4px;text-align:center;font-size:11px;color:var(--text3);cursor:pointer;border-right:1px solid var(--border);transition:background 0.15s;background:var(--bg2);user-select:none}
+.step-tab:last-child{border-right:none}
+.step-tab.active{background:var(--amber);color:#1a0900;font-weight:600}
+.step-tab.done{color:var(--text2)}
+.step-tab.done::before{content:"✓ "}
+
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.5rem;display:none}
+.panel.visible{display:block}
+.panel-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:5px}
+.panel-desc{font-size:13px;color:var(--text2);line-height:1.55;margin-bottom:1.25rem}
+
+.car-card{border:1px solid var(--border);border-radius:10px;padding:1rem;cursor:pointer;transition:border-color 0.15s,background 0.15s;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.car-card:hover{border-color:var(--amber);background:var(--bg3)}
+.car-card.selected{border-color:var(--amber);background:var(--bg3)}
+.car-icon{width:48px;height:36px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.car-info-name{font-size:14px;font-weight:500;color:var(--text)}
+.car-info-sub{font-size:12px;color:var(--text2);margin-top:2px}
+
+.zones-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin:1rem 0}
+.zone-tag{font-size:10px;padding:5px 8px;border:1px solid var(--border2);border-radius:6px;color:var(--text2);text-align:center;font-family:monospace;background:var(--bg3)}
+
+.info-box{border:1px solid var(--border);border-radius:10px;padding:1rem;margin:1rem 0;background:var(--bg3)}
+.info-box-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:8px}
+.app-links{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.app-link{font-size:11px;padding:4px 10px;border-radius:20px;background:var(--bg);color:var(--text2);border:1px solid var(--border2);text-decoration:none;transition:border-color 0.15s}
+.app-link:hover{border-color:var(--amber);color:var(--amber)}
+.info-hint{font-size:12px;color:var(--text3);margin-top:6px}
+.info-hint code{background:var(--bg);color:var(--text);padding:1px 5px;border-radius:4px;font-family:monospace;font-size:11px}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border2);background:transparent;color:var(--text);transition:background 0.12s,border-color 0.12s;margin-top:8px}
+.btn:hover{background:var(--bg3);border-color:var(--border2)}
+.btn.primary{background:var(--amber);color:#1a0900;border-color:transparent;font-weight:600}
+.btn.primary:hover{background:var(--amber-light)}
+.btn:disabled{opacity:0.35;cursor:default}
+
+.upload-zone{border:1.5px dashed var(--border2);border-radius:12px;padding:2.5rem 1rem;text-align:center;cursor:pointer;transition:border-color 0.15s,background 0.15s}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--amber);background:var(--bg3)}
+.upload-icon{font-size:32px;margin-bottom:8px}
+.upload-title{font-size:13px;font-weight:500;color:var(--text)}
+.upload-sub{font-size:12px;color:var(--text3);margin-top:4px}
+.preview-img{width:100%;border-radius:10px;border:1px solid var(--border);margin-top:12px;max-height:200px;object-fit:contain;background:var(--bg3);display:none}
+.wrap-info{font-size:11px;color:var(--text3);margin-top:6px;font-family:monospace}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:1rem 0}
+.stat{text-align:center;padding:14px;background:var(--bg3);border-radius:10px;border:1px solid var(--border)}
+.stat-n{font-size:26px;font-weight:600;color:var(--text)}
+.stat-l{font-size:11px;color:var(--text3);margin-top:3px}
+
+.progress-wrap{margin:1rem 0}
+.progress-label{font-size:12px;color:var(--text2);margin-bottom:6px;font-family:monospace}
+.progress-bar{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--amber);border-radius:2px;transition:width 0.25s}
+
+.result-list{max-height:220px;overflow-y:auto;margin:0.75rem 0;border:1px solid var(--border);border-radius:8px}
+.result-row{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;font-size:11px;font-family:monospace;border-bottom:1px solid var(--border);color:var(--text2)}
+.result-row:last-child{border-bottom:none}
+.result-row:hover{background:var(--bg3)}
+.result-row .rname{color:var(--text)}
+.result-row .rsize{color:var(--text3)}
+
+.guide-box{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:1rem;margin:1rem 0}
+.guide-title{font-size:12px;font-weight:600;color:var(--amber);margin-bottom:6px}
+.guide-steps{list-style:none;padding:0}
+.guide-steps li{font-size:12px;color:var(--text2);padding:3px 0;line-height:1.5}
+.guide-steps li::before{content:"→  ";color:var(--amber)}
+
+#fileInput{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="logo">GT7</div>
+    <div>
+      <div class="header-title">Livree GT7 Studio</div>
+      <div class="header-sub">Disegna · Importa · Taglia · Applica</div>
+    </div>
+    <span class="badge" style="margin-left:auto">v1.0</span>
+  </div>
+
+  <div class="steps-bar">
+    <div class="step-tab active" id="tab0" onclick="goStep(0)">1 · Auto</div>
+    <div class="step-tab" id="tab1" onclick="goStep(1)">2 · Canvas</div>
+    <div class="step-tab" id="tab2" onclick="goStep(2)">3 · Upload</div>
+    <div class="step-tab" id="tab3" onclick="goStep(3)">4 · Decal</div>
+  </div>
+
+  <!-- STEP 0 -->
+  <div id="s0" class="panel visible">
+    <div class="panel-title">Scegli l'auto</div>
+    <div class="panel-desc">Ogni auto ha silhouette e zone decal calibrate. Seleziona il modello da wrappare.</div>
+    <div class="car-card selected">
+      <div class="car-icon">🐍</div>
+      <div style="flex:1">
+        <div class="car-info-name">Dodge Viper GTS</div>
+        <div class="car-info-sub">17 zone decal · 5 viste · canvas 4096×2048px</div>
+      </div>
+      <span class="badge">Disponibile</span>
+    </div>
+    <div class="car-card" style="opacity:0.4;cursor:default">
+      <div class="car-icon">🏎</div>
+      <div><div class="car-info-name">Ferrari 458 GT3</div><div class="car-info-sub">Prossimamente</div></div>
+    </div>
+    <div class="car-card" style="opacity:0.4;cursor:default">
+      <div class="car-icon">🚙</div>
+      <div><div class="car-info-name">Toyota GR86</div><div class="car-info-sub">Prossimamente</div></div>
+    </div>
+    <button class="btn primary" onclick="goStep(1)">Continua con Viper GTS →</button>
+  </div>
+
+  <!-- STEP 1 -->
+  <div id="s1" class="panel">
+    <div class="panel-title">Canvas di lavoro</div>
+    <div class="panel-desc">Scarica il canvas con le zone già mappate. Disegna la livrea su di esso con un'app gratuita.</div>
+    <div class="zones-grid" id="zonesGrid"></div>
+    <div class="info-box">
+      <div class="info-box-title">App consigliate per disegnare</div>
+      <div class="app-links">
+        <a href="https://www.photopea.com" target="_blank" class="app-link">Photopea (online · gratis)</a>
+        <a href="https://krita.org" target="_blank" class="app-link">Krita (desktop · gratis)</a>
+        <a href="https://www.gimp.org" target="_blank" class="app-link">GIMP (desktop · gratis)</a>
+      </div>
+      <div class="info-hint">Esporta il file finito come <code>wrap_final.png</code> con sfondo trasparente</div>
+    </div>
+    <button class="btn primary" onclick="downloadCanvas()">⬇ Scarica canvas con zone visibili</button>
+    <button class="btn" onclick="goStep(2)">Ho già il mio wrap → passa al caricamento</button>
+  </div>
+
+  <!-- STEP 2 -->
+  <div id="s2" class="panel">
+    <div class="panel-title">Carica il tuo wrap</div>
+    <div class="panel-desc">Carica il PNG che hai disegnato. L'app lo taglierà automaticamente nelle zone GT7.</div>
+    <div class="upload-zone" id="dropZone"
+      onclick="document.getElementById('fileInput').click()"
+      ondragover="event.preventDefault();this.classList.add('drag')"
+      ondragleave="this.classList.remove('drag')"
+      ondrop="handleDrop(event)">
+      <div class="upload-icon">📁</div>
+      <div class="upload-title">Clicca o trascina il tuo PNG</div>
+      <div class="upload-sub">wrap_final.png · PNG trasparente · qualsiasi dimensione</div>
+    </div>
+    <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" onchange="handleFile(this.files[0])">
+    <img id="wrapPreview" class="preview-img" alt="anteprima wrap">
+    <div id="wrapInfo" class="wrap-info"></div>
+    <button class="btn primary" id="btnSlice" disabled onclick="runSlice()">Taglia in decal →</button>
+    <button class="btn" onclick="goStep(1)">← Indietro</button>
+  </div>
+
+  <!-- STEP 3 -->
+  <div id="s3" class="panel">
+    <div class="panel-title">I tuoi decal GT7</div>
+    <div class="panel-desc">Pronti! Scarica lo ZIP e carica i PNG su Gran Turismo 7.</div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-n" id="statN">–</div><div class="stat-l">decal</div></div>
+      <div class="stat"><div class="stat-n" id="statV">5</div><div class="stat-l">viste</div></div>
+      <div class="stat"><div class="stat-n" id="statS">–</div><div class="stat-l">MB</div></div>
+    </div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-label" id="progressLabel">Elaborazione...</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <div class="result-list" id="resultList"></div>
+    <div class="guide-box" id="guideBox" style="display:none">
+      <div class="guide-title">Come applicare in GT7</div>
+      <ul class="guide-steps">
+        <li>Vai in GT7 → Livree → Importa decal</li>
+        <li>Carica ogni PNG dalla USB o dall'app GT7</li>
+        <li>Applica i decal sulla Viper nell'editor livree</li>
+        <li>Usa scala 100% come punto di partenza</li>
+        <li>Regola posizione con le coordinate della guida</li>
+      </ul>
+    </div>
+    <button class="btn primary" id="btnZip" disabled onclick="downloadZip()">⬇ Scarica tutto ZIP</button>
+    <button class="btn" onclick="resetApp()">Nuova livrea</button>
+  </div>
+
+</div>
+
+<canvas id="offscreen" style="display:none"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const TEMPLATE = {
+  car_id: "viper_gt7",
+  car_name: "Dodge Viper GTS",
+  canvas_width: 4096,
+  canvas_height: 2048,
+  views: {
+    side_R: { zones: {
+      FIANCATA_R_FRONT:  { x:320,  y:400,  width:900,  height:700 },
+      FIANCATA_R_CENTER: { x:1220, y:400,  width:900,  height:700 },
+      FIANCATA_R_REAR:   { x:2120, y:400,  width:900,  height:700 },
+      MINIGONNA_R:       { x:350,  y:1100, width:2600, height:250 },
+      COFANO_LATERALE_R: { x:320,  y:200,  width:1200, height:200 }
+    }},
+    side_L: { zones: {
+      FIANCATA_L_FRONT:  { x:2876, y:400,  width:900,  height:700 },
+      FIANCATA_L_CENTER: { x:1976, y:400,  width:900,  height:700 },
+      FIANCATA_L_REAR:   { x:1076, y:400,  width:900,  height:700 },
+      MINIGONNA_L:       { x:1146, y:1100, width:2600, height:250 }
+    }},
+    front: { zones: {
+      PARAURTI_FRONT: { x:800,  y:1200, width:2496, height:600 },
+      COFANO_FRONT:   { x:1000, y:400,  width:2096, height:800 },
+      TETTO_FRONT:    { x:1200, y:200,  width:1696, height:200 }
+    }},
+    rear: { zones: {
+      PARAURTI_REAR: { x:800,  y:1200, width:2496, height:600 },
+      LUNOTTO:       { x:1100, y:400,  width:1896, height:600 }
+    }},
+    top: { zones: {
+      COFANO_TOP: { x:1400, y:200,  width:1296, height:700 },
+      TETTO_TOP:  { x:1300, y:900,  width:1496, height:500 },
+      BAULE_TOP:  { x:1400, y:1400, width:1296, height:400 }
+    }}
+  }
+};
+
+let wrapImg = null;
+let slicedBlobs = [];
+
+function goStep(n) {
+  for (let i = 0; i < 4; i++) {
+    const s = document.getElementById('s' + i);
+    const t = document.getElementById('tab' + i);
+    s.classList.remove('visible');
+    t.classList.remove('active');
+    if (i < n) t.classList.add('done');
+    else t.classList.remove('done');
+  }
+  document.getElementById('s' + n).classList.add('visible');
+  document.getElementById('tab' + n).classList.add('active');
+  if (n === 1) renderZones();
+}
+
+function renderZones() {
+  const g = document.getElementById('zonesGrid');
+  if (g.children.length > 0) return;
+  for (const [vk, vd] of Object.entries(TEMPLATE.views)) {
+    for (const zn of Object.keys(vd.zones)) {
+      const d = document.createElement('div');
+      d.className = 'zone-tag';
+      d.textContent = zn;
+      g.appendChild(d);
+    }
+  }
+}
+
+function downloadCanvas() {
+  const W = TEMPLATE.canvas_width, H = TEMPLATE.canvas_height;
+  const c = document.getElementById('offscreen');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#111118';
+  ctx.fillRect(0, 0, W, H);
+
+  const palette = ['#EF9F27','#378ADD','#1D9E75','#D4537E','#888780'];
+  let vi = 0;
+  for (const [vk, vd] of Object.entries(TEMPLATE.views)) {
+    const col = palette[vi++ % palette.length];
+    for (const [zn, z] of Object.entries(vd.zones)) {
+      ctx.fillStyle = col + '28';
+      ctx.fillRect(z.x, z.y, z.width, z.height);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(z.x, z.y, z.width, z.height);
+      ctx.fillStyle = col;
+      ctx.font = 'bold 28px monospace';
+      ctx.fillText(zn, z.x + 14, z.y + 44);
+    }
+  }
+  ctx.strokeStyle = '#EF9F27';
+  ctx.lineWidth = 16;
+  ctx.strokeRect(60, 60, W - 120, H - 120);
+  ctx.fillStyle = 'rgba(239,159,39,0.85)';
+  ctx.font = 'bold 52px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('VIPER GTS – DISEGNA QUI', W / 2, 96);
+  ctx.textAlign = 'left';
+
+  c.toBlob(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'viper_gts_wrap_canvas.png';
+    a.click();
+  }, 'image/png');
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (f) handleFile(f);
+}
+
+function handleFile(f) {
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      wrapImg = img;
+      const p = document.getElementById('wrapPreview');
+      p.src = e.target.result;
+      p.style.display = 'block';
+      document.getElementById('wrapInfo').textContent =
+        f.name + ' · ' + img.width + '×' + img.height + 'px · ' + Math.round(f.size / 1024) + ' KB';
+      document.getElementById('btnSlice').disabled = false;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(f);
+}
+
+async function runSlice() {
+  if (!wrapImg) return;
+  slicedBlobs = [];
+  goStep(3);
+
+  const W = TEMPLATE.canvas_width, H = TEMPLATE.canvas_height;
+  const c = document.getElementById('offscreen');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(wrapImg, 0, 0, W, H);
+
+  const pf = document.getElementById('progressFill');
+  const pl = document.getElementById('progressLabel');
+  const rl = document.getElementById('resultList');
+  rl.innerHTML = '';
+
+  let allZones = [];
+  for (const [vk, vd] of Object.entries(TEMPLATE.views))
+    for (const [zn, z] of Object.entries(vd.zones))
+      allZones.push({ view: vk, name: zn, z });
+
+  let totalBytes = 0;
+  for (let i = 0; i < allZones.length; i++) {
+    const { view, name, z } = allZones[i];
+    pf.style.width = Math.round((i / allZones.length) * 100) + '%';
+    pl.textContent = 'Taglio: ' + name + ' (' + z.width + '×' + z.height + 'px)';
+
+    const tc = document.createElement('canvas');
+    tc.width = z.width; tc.height = z.height;
+    tc.getContext('2d').drawImage(c, z.x, z.y, z.width, z.height, 0, 0, z.width, z.height);
+
+    const blob = await new Promise(res => tc.toBlob(res, 'image/png'));
+    const fname = 'viper_gt7_' + view + '_' + name + '.png';
+    slicedBlobs.push({ fname, blob, w: z.width, h: z.height });
+    totalBytes += blob.size;
+
+    const row = document.createElement('div');
+    row.className = 'result-row';
+    row.innerHTML = '<span class="rname">' + fname + '</span><span class="rsize">' + z.width + '×' + z.height + '</span>';
+    rl.appendChild(row);
+    rl.scrollTop = rl.scrollHeight;
+    await new Promise(r => setTimeout(r, 18));
+  }
+
+  pf.style.width = '100%';
+  pl.textContent = '✓ Completato – ' + allZones.length + ' decal pronti';
+  document.getElementById('statN').textContent = allZones.length;
+  document.getElementById('statS').textContent = (totalBytes / 1024 / 1024).toFixed(1);
+  document.getElementById('btnZip').disabled = false;
+  document.getElementById('guideBox').style.display = 'block';
+}
+
+async function downloadZip() {
+  const zip = new JSZip();
+  const folder = zip.folder('viper_gt7_decals');
+  slicedBlobs.forEach(({ fname, blob }) => folder.file(fname, blob));
+
+  const guide = [
+    'GUIDA MONTAGGIO – Dodge Viper GTS',
+    '=====================================',
+    '',
+    'COME APPLICARE IN GT7:',
+    '1. GT7 → Livree → Importa decal',
+    '2. Carica ogni PNG dalla USB o GT7 app',
+    '3. Applica ogni decal sull\'auto nell\'editor',
+    '4. Usa scala 100% come punto di partenza',
+    '',
+    'FILE INCLUSI:',
+    ...slicedBlobs.map(b => '  ' + b.fname + '  (' + b.w + '×' + b.h + 'px)')
+  ].join('\n');
+  folder.file('GUIDA_MONTAGGIO.txt', guide);
+
+  const content = await zip.generateAsync({ type: 'blob' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(content);
+  a.download = 'viper_gt7_decals.zip';
+  a.click();
+}
+
+function resetApp() {
+  wrapImg = null;
+  slicedBlobs = [];
+  document.getElementById('wrapPreview').style.display = 'none';
+  document.getElementById('wrapInfo').textContent = '';
+  document.getElementById('btnSlice').disabled = true;
+  document.getElementById('btnZip').disabled = true;
+  document.getElementById('resultList').innerHTML = '';
+  document.getElementById('guideBox').style.display = 'none';
+  document.getElementById('statN').textContent = '–';
+  document.getElementById('statS').textContent = '–';
+  document.getElementById('progressFill').style.width = '0%';
+  goStep(0);
+}
+</script>
+</body>
+</html>

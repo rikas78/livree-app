@@ -1,0 +1,15 @@
+{
+  "name": "livree-gt7",
+  "version": "1.0.0",
+  "description": "Livree GT7 Studio – Disegna e taglia le livree per Gran Turismo 7",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
